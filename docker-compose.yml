@@ -1,0 +1,92 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# docker-compose.yml – OWASP Biblioteca
+#
+# Compose file version 3.9 is compatible with Docker Engine 20.10+
+# and Docker Desktop 4.x.
+# ─────────────────────────────────────────────────────────────────────────────
+version: "3.9"
+
+services:
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # owasp-app
+  # The single service that runs the Spring Boot application.
+  # ───────────────────────────────────────────────────────────────────────────
+  owasp-app:
+
+    # "build" tells Compose to BUILD the image from the local Dockerfile
+    # instead of pulling one from a registry.
+    # context: the directory Compose uses as the Docker build context
+    #          (all files sent to the Docker daemon come from here).
+    # dockerfile: which Dockerfile to use (explicit, in case you have several).
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    # Name of the resulting image (useful for later "docker run" or pushing).
+    image: owasp-biblioteca:latest
+
+    # Human-readable name for the running container.
+    container_name: owasp-biblioteca
+
+    # Port mapping: HOST_PORT:CONTAINER_PORT
+    # The application listens on 8080 inside the container.
+    # We map it to 8080 on the host so you can open http://localhost:8080
+    ports:
+      - "8080:8080"
+
+    # Environment variables injected into the container at runtime.
+    # They OVERRIDE anything set in application.properties.
+    # This lets you keep sensitive values out of source control.
+    environment:
+      # Tell Spring which profile to activate (not used here but good practice)
+      SPRING_PROFILES_ACTIVE: default
+
+      # H2 in-memory database (data lives only while the container runs)
+      SPRING_DATASOURCE_URL: jdbc:h2:mem:biblioteca
+      SPRING_DATASOURCE_USERNAME: sa
+      SPRING_DATASOURCE_PASSWORD: ""
+
+      # Print executed SQL statements to stdout (visible with "docker compose logs")
+      SPRING_JPA_SHOW_SQL: "true"
+
+      # Recreate tables on each start (in-memory DB is empty on restart anyway)
+      SPRING_JPA_HIBERNATE_DDL_AUTO: create-drop
+
+      # [VULN A05] – left enabled intentionally for the lab
+      SPRING_H2_CONSOLE_ENABLED: "true"
+      SPRING_H2_CONSOLE_SETTINGS_WEB_ALLOW_OTHERS: "true"
+
+      # [VULN A05] – full stack traces exposed intentionally for the lab
+      SERVER_ERROR_INCLUDE_STACKTRACE: always
+
+      # [VULN A05] – all actuator endpoints exposed intentionally for the lab
+      MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: "*"
+
+    # Restart policy:
+    #   "unless-stopped" → the container restarts automatically after a crash
+    #   or after "docker compose down" with --remove-orphans, but NOT after
+    #   an explicit "docker compose stop".
+    restart: unless-stopped
+
+    # Resource limits prevent a runaway JVM from consuming all host memory.
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
+
+    # The health check defined in the Dockerfile is also honoured by Compose.
+    # Compose will show "healthy" / "unhealthy" in "docker compose ps".
+    # No need to redefine it here unless you want different thresholds.
+
+    # Logging configuration for the container.
+    # "json-file" is the default driver; we cap the file size to avoid
+    # filling up the disk during long lab sessions.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+

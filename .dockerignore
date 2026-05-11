@@ -1,0 +1,29 @@
+# ── Compiled Java bytecode ──────────────────────────────────────────────────
+target/
+
+# ── IDE metadata ─────────────────────────────────────────────────────────────
+.idea/
+*.iml
+.vscode/
+*.classpath
+*.project
+.settings/
+
+# ── OS noise ─────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Git ───────────────────────────────────────────────────────────────────────
+.git/
+.gitignore
+
+# ── Docker itself (no need to send the daemon's context back) ─────────────────
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# ── Documentation (not needed at runtime) ─────────────────────────────────────
+README.md
+HELP.md
+AGENTS.md
+
